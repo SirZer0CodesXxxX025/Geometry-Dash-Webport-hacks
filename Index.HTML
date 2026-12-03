@@ -1,0 +1,27 @@
+(function() {
+  let speed = 1.0;
+  const origRAF = window.requestAnimationFrame;
+  let lastReal = performance.now(), virtual = lastReal;
+
+  window.requestAnimationFrame = function(cb) {
+    return origRAF(function(now) {
+      virtual += (now - lastReal) * speed;
+      lastReal = now;
+      cb(virtual);
+    });
+  };
+
+  const hud = document.createElement('div');
+  hud.style.cssText = 'position:fixed;top:4px;left:4px;z-index:999999;background:rgba(0,0,0,0.7);color:#0f8;padding:2px 5px;border-radius:3px;font-family:monospace;font-size:9px;pointer-events:none;';
+  hud.innerText = '1.0x ([/] \\)';
+  document.body.appendChild(hud);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '[') speed = Math.max(0.1, +(speed - 0.1).toFixed(1));
+    if (e.key === ']') speed = Math.min(5.0, +(speed + 0.1).toFixed(1));
+    if (e.key === '\\') speed = 1.0;
+    hud.innerText = `${speed.toFixed(1)}x ([/] \\)`;
+  });
+})();
+
+
